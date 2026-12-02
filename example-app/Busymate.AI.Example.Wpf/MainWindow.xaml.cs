@@ -7,6 +7,7 @@ namespace Busymate.AI.Example;
 public partial class MainWindow : Window
 {
     private const int MaxLog = 6000;
+    private BusymateFollowUps? followUps;
 
     public MainWindow()
     {
@@ -15,7 +16,11 @@ public partial class MainWindow : Window
         Chat.StartFailed += (_, error) =>
             Log("WebView2 could not start (" + error.GetType().Name + "). Install the WebView2 Runtime and Apply again.");
         Loaded += async (_, _) => await StartChatAsync();
-        Closed += (_, _) => Chat.Dispose();
+        Closed += (_, _) =>
+        {
+            Chat.Dispose();
+            followUps?.Dispose();
+        };
         Log("Guest demo uses the real hosted chat. Tokens, nonces, account ids and audio are never logged.");
     }
 
@@ -35,6 +40,8 @@ public partial class MainWindow : Window
         CloseCheck.IsChecked = s.CloseEnabled;
         ActionsCheck.IsChecked = s.ActionsEnabled;
         RestrictCheck.IsChecked = s.RestrictNavigation;
+        FollowUpsCheck.IsChecked = s.FollowUpsEnabled;
+        OpenersCheck.IsChecked = s.OpenersEnabled;
     }
 
     private DemoSettings Read() => new()
@@ -52,6 +59,8 @@ public partial class MainWindow : Window
         CloseEnabled = CloseCheck.IsChecked == true,
         ActionsEnabled = ActionsCheck.IsChecked == true,
         RestrictNavigation = RestrictCheck.IsChecked == true,
+        FollowUpsEnabled = FollowUpsCheck.IsChecked == true,
+        OpenersEnabled = OpenersCheck.IsChecked == true,
     };
 
     private async Task StartChatAsync()
@@ -59,6 +68,12 @@ public partial class MainWindow : Window
         var settings = DemoSession.Settings;
         ClosedPanel.Visibility = Visibility.Collapsed;
         Chat.Visibility = Visibility.Visible;
+        Launcher.Visibility = Visibility.Collapsed;
+        if (followUps is not null) followUps.OpenChatRequested -= OnOpenChatRequested;
+        followUps?.Dispose();
+        followUps = settings.CreateFollowUps(Log);
+        Launcher.FollowUps = followUps;
+        if (followUps is not null) followUps.OpenChatRequested += OnOpenChatRequested;
         var options = settings.ChatOptions(
             mint: (request, cancellation) =>
             {
@@ -67,10 +82,40 @@ public partial class MainWindow : Window
             },
             log: Log,
             close: CloseChat,
-            confirmMicrophone: ConfirmMicrophoneAsync);
+            confirmMicrophone: ConfirmMicrophoneAsync,
+            followUps: followUps);
         await Chat.StartAsync(settings.EffectiveChatUrl(), options);
         Log("Chat started: " + (settings.IdentityEnabled ? "identity bridge" : "guest") +
             ", microphone " + (settings.MicrophoneEnabled ? "on" : "off") + ".");
+    }
+
+    // The badge, a follow-up bubble or an opener asked to open the chat: show it (a tapped opener reloads it seeded).
+    private void OnOpenChatRequested(object? sender, EventArgs e)
+    {
+        Chat.Visibility = Visibility.Visible;
+        Launcher.Visibility = Visibility.Collapsed;
+        if (followUps?.HasPendingSeed == true) Chat.Chat?.Navigate(DemoSession.Settings.EffectiveChatUrl());
+    }
+
+    private void HideChat_Click(object sender, RoutedEventArgs e)
+    {
+        Chat.Visibility = Visibility.Collapsed;
+        Launcher.Visibility = followUps is null ? Visibility.Collapsed : Visibility.Visible;
+        Log("Chat hidden: with the WebView out of sight the launcher shows the badge, the follow-up bubble and openers.");
+    }
+
+    private void Screen_Click(object sender, RoutedEventArgs e)
+    {
+        var screen = (string)((FrameworkElement)sender).Tag;
+        followUps?.SetScreen(screen);
+        Log("Screen: " + screen + (followUps?.OpenersEnabled == true ? " (openers asked)." : " (openers off)."));
+    }
+
+    private async void RefreshUnread_Click(object sender, RoutedEventArgs e)
+    {
+        if (followUps is null) { Log("Follow-ups are off."); return; }
+        await followUps.RefreshUnreadAsync();
+        Log("Unread refreshed: " + followUps.Unread.Count + ".");
     }
 
     private Task<bool> ConfirmMicrophoneAsync(string origin, string source)
@@ -87,6 +132,7 @@ public partial class MainWindow : Window
         {
             Chat.Visibility = Visibility.Collapsed;
             ClosedPanel.Visibility = Visibility.Visible;
+            Launcher.Visibility = followUps is null ? Visibility.Collapsed : Visibility.Visible;
         });
     }
 

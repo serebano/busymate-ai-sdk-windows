@@ -26,6 +26,12 @@ public sealed class BusymateChatOptions
     /// <summary>The microphone adapter; null denies WebView2 microphone and camera requests.</summary>
     public BusymateMicrophone.Options? Microphone { get; init; }
 
+    /// <summary>
+    /// Follow-ups (unread badge + bubble) and openers; null keeps the chat without them. The same instance can drive
+    /// <see cref="WinForms.BusymateLauncher"/> / <see cref="Wpf.BusymateLauncherView"/> or your own UI.
+    /// </summary>
+    public BusymateFollowUps? FollowUps { get; init; }
+
     /// <summary>Keep top-level navigation on trusted https origins (default true).</summary>
     public bool RestrictNavigation { get; init; } = true;
 
@@ -85,6 +91,7 @@ public sealed class BusymateChat
         var chat = new BusymateChat(core, options);
         if (options.Identity is not null) chat.Identity = await BusymateBridge.InstallAsync(core, options.Identity).ConfigureAwait(true);
         if (options.Microphone is not null) chat.Microphone = await BusymateMicrophone.InstallAsync(core, options.Microphone).ConfigureAwait(true);
+        if (options.FollowUps is not null) await options.FollowUps.AttachAsync(core).ConfigureAwait(true);
         chat.TrustedOrigins = TrustedOriginsOf(options);
         core.PermissionRequested += chat.OnPermissionRequested;
         core.ProcessFailed += chat.OnProcessFailed;
@@ -102,6 +109,7 @@ public sealed class BusymateChat
         var all = new List<string>();
         if (options.Identity is not null) all.AddRange(BusymateBridge.AllowedOrigins(options.Identity));
         if (options.Microphone is not null) all.AddRange(BusymateOrigins.Exact(options.Microphone.Origins));
+        if (options.FollowUps is not null) all.AddRange(options.FollowUps.AllowedOrigins);
         all.AddRange(BusymateOrigins.Exact(options.NavigationOrigins));
         return all.Distinct(StringComparer.Ordinal).ToList().AsReadOnly();
     }
@@ -122,6 +130,8 @@ public sealed class BusymateChat
         var origin = BusymateOrigins.FromUri(chatUrl.AbsoluteUri);
         if (origin is not null && !TrustedOrigins.Contains(origin))
             TrustedOrigins = TrustedOrigins.Append(origin).ToList().AsReadOnly();
+        // A tapped opener seeds this one navigation (opener=<id>.<render>).
+        if (options.FollowUps is not null) chatUrl = options.FollowUps.SeedChatUrl(chatUrl);
         lastTrustedUrl = chatUrl.AbsoluteUri;
         core.Navigate(chatUrl.AbsoluteUri);
     }
@@ -130,7 +140,11 @@ public sealed class BusymateChat
     public void AccountChanged() => Identity?.AccountChanged();
 
     /// <summary>The host window returned to the foreground.</summary>
-    public void NotifyResume() => Identity?.Resumed();
+    public void NotifyResume()
+    {
+        Identity?.Resumed();
+        options.FollowUps?.NotifyResume();
+    }
 
     /// <summary>This chat replaces one whose process died: `restored` follows the next hello.</summary>
     public void MarkRestorePending() => Identity?.MarkRestorePending();
@@ -153,6 +167,7 @@ public sealed class BusymateChat
             // Already closed.
         }
         Microphone?.Uninstall();
+        options.FollowUps?.Detach(core);
     }
 
     private void OnPermissionRequested(object? sender, CoreWebView2PermissionRequestedEventArgs e)

@@ -5,12 +5,12 @@
     <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>Busymate.AI</RootNamespace>
     <AssemblyName>Busymate.AI</AssemblyName>
-    <Version>1.0.4</Version>
+    <Version>1.1.0</Version>
     <PackageId>Busymate.AI</PackageId>
     <Authors>Busymate</Authors>
     <Company>Busymate</Company>
     <Product>Busymate AI SDK for Windows</Product>
-    <Description>Official Busymate AI SDK for Windows: hosted chat in WebView2 with the BusymateBridge identity wire v2 (build 2.0.0), the BusymateMicrophone adapter 1.0.0, exact origin allowlisting, process-failure recovery, and WPF / WinForms helper controls.</Description>
+    <Description>Official Busymate AI SDK for Windows: hosted chat in WebView2 with the BusymateBridge identity wire v2 (build 2.0.0), the BusymateMicrophone adapter 1.0.0, follow-ups (unread badge and bubble) and proactive openers, exact origin allowlisting, process-failure recovery, and WPF / WinForms helper controls.</Description>
     <PackageTags>busymate;webview2;chat;support;wpf;winforms</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <RepositoryUrl>https://github.com/serebano/busymate-ai-sdk-windows</RepositoryUrl>
@@ -21,6 +21,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
   </ItemGroup>
   <ItemGroup>
     <None Include="..\..\README.md" Pack="true" PackagePath="\" />
