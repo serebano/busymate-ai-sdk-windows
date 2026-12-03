@@ -169,13 +169,15 @@ internal static class BusymateOpenerRules
         return JsonSerializer.Serialize(map);
     }
 
-    /// <summary>The chat URL's seeding items: <c>opener=&lt;id&gt;.&lt;render&gt;</c> and, for a quick reply, <c>reply=&lt;index&gt;</c>.</summary>
+    /// <summary>The chat URL's seeding items: <c>opener=&lt;id&gt;.&lt;render&gt;</c> and, for a quick reply, <c>reply=&lt;index&gt;</c>, plus <c>opener_surface=windows</c>.</summary>
     internal static List<(string, string)> SeedItems(BusymateOpener opener, int? replyIndex)
     {
         var list = new List<(string, string)> { ("opener", opener.Id + "." + opener.Render) };
         if (replyIndex is { } i) list.Add(("reply", i.ToString(CultureInfo.InvariantCulture)));
         if (opener.VariantId is not null) list.Add(("opener_variant", opener.VariantId));
         list.Add(("opener_page", PageKey(opener.Screen)));
+        // Desktop SDKs pin channel=desktop_sdk, so the frame needs the surface to seed (POST /api/openers/v1/seed?s=).
+        list.Add(("opener_surface", Platform));
         if (opener.IsTest) list.Add(("opener_test", "1"));
         return list;
     }

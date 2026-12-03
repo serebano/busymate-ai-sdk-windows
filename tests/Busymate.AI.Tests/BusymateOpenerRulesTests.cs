@@ -112,9 +112,9 @@ public class BusymateOpenerRulesTests
         var items = BusymateOpenerRules.SeedItems(o, 0);
         Assert.Contains(("opener", "op1.r1"), items);
         Assert.Contains(("reply", "0"), items);
-        Assert.Equal(new[] { ("opener", "op1.r1"), ("opener_page", "screen:Plans") }, BusymateOpenerRules.SeedItems(o, null));
+        Assert.Equal(new[] { ("opener", "op1.r1"), ("opener_page", "screen:Plans"), ("opener_surface", "windows") }, BusymateOpenerRules.SeedItems(o, null));
         var url = BusymateOpenerRules.AppendQuery("https://busymate.ai/chat/w/acme?channel=windows&opener=old", BusymateOpenerRules.SeedItems(o, null));
-        Assert.Equal("https://busymate.ai/chat/w/acme?channel=windows&opener=op1.r1&opener_page=screen%3APlans", url);
+        Assert.Equal("https://busymate.ai/chat/w/acme?channel=windows&opener=op1.r1&opener_page=screen%3APlans&opener_surface=windows", url);
     }
 
     [Fact]
