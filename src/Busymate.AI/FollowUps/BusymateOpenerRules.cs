@@ -169,6 +169,13 @@ internal static class BusymateOpenerRules
         return JsonSerializer.Serialize(map);
     }
 
+    /// <summary>A window narrower than this many device-independent pixels is a small screen (the web embed's breakpoint).</summary>
+    internal const double SmallWindowWidth = 480;
+
+    /// <summary>False when the Console asks for badge-only on small screens and the window is narrower than <see cref="SmallWindowWidth"/>. An unmeasured window (null) shows the bubbles.</summary>
+    internal static bool ShowsBubbles(BusymateOpener opener, double? windowWidth) =>
+        !opener.SmallScreenBadgeOnly || windowWidth is not { } width || width >= SmallWindowWidth;
+
     /// <summary>The chat URL's seeding items: <c>opener=&lt;id&gt;.&lt;render&gt;</c> and, for a quick reply, <c>reply=&lt;index&gt;</c>, plus <c>opener_surface=windows</c>.</summary>
     internal static List<(string, string)> SeedItems(BusymateOpener opener, int? replyIndex)
     {

@@ -82,6 +82,7 @@ public sealed class BusymateFollowUps : IDisposable
     private string? teaserDismissedKey;
     private BusymateOpener? opener;
     private int openerBadge;
+    private double? windowWidth;
     private IReadOnlyList<(string, string)>? pendingSeed;
     private bool pageReady;
     private bool pendingOpen;
@@ -109,8 +110,18 @@ public sealed class BusymateFollowUps : IDisposable
     /// <summary>The follow-up message bubble to show (preview of the newest message), or null. Dismissing it leaves the message unread.</summary>
     public BusymateUnread? Teaser => unread.HasUnread && unread.Preview is not null && TeaserKey(unread) != teaserDismissedKey ? unread : null;
 
-    /// <summary>The opener to show, or null.</summary>
-    public BusymateOpener? Opener => opener;
+    /// <summary>The opener whose bubbles to show, or null. With the Console's "small screens: badge only" on, it is null while the window is narrower than 480 px (<see cref="SetWindowWidth"/>); <see cref="Badge"/> still counts it.</summary>
+    public BusymateOpener? Opener => opener is not null && BusymateOpenerRules.ShowsBubbles(opener, windowWidth) ? opener : null;
+
+    /// <summary>Tells the SDK how wide the window with your launcher is (device-independent pixels, 96 dpi = 1.0). Call it again on every resize; the built-in launchers do it for you. Raises <see cref="OpenerChanged"/> when the bubbles appear or hide.</summary>
+    public void SetWindowWidth(double width)
+    {
+        if (double.IsNaN(width) || double.IsInfinity(width) || width < 0 || windowWidth == width) return;
+        var before = Opener;
+        windowWidth = width;
+        var after = Opener;
+        if (!ReferenceEquals(before, after)) OpenerChanged?.Invoke(this, after);
+    }
 
     /// <summary>The launcher badge: the unread count, or the opener's bubble count when larger.</summary>
     public BusymateUnread Badge => openerBadge > unread.Count ? new BusymateUnread(openerBadge, null, null) : unread;
@@ -417,7 +428,7 @@ public sealed class BusymateFollowUps : IDisposable
             var oldBadge = owner.Badge;
             owner.opener = opener;
             owner.openerBadge = badge;
-            owner.OpenerChanged?.Invoke(owner, opener);
+            owner.OpenerChanged?.Invoke(owner, owner.Opener);
             if (!Equals(oldBadge, owner.Badge)) owner.BadgeChanged?.Invoke(owner, owner.Badge);
         }
     }

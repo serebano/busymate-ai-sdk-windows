@@ -66,7 +66,18 @@ public sealed class BusymateLauncherView : ContentControl
         followUps.BadgeChanged += OnChanged;
         followUps.TeaserChanged += OnChanged;
         followUps.OpenerChanged += OnChanged;
+        // The window's width decides whether a badge-only opener shows its bubbles (under 480 DIPs).
+        window = System.Windows.Window.GetWindow(this);
+        if (window is not null)
+        {
+            window.SizeChanged += OnWindowSized;
+            followUps.SetWindowWidth(window.ActualWidth);
+        }
     }
+
+    private System.Windows.Window? window;
+
+    private void OnWindowSized(object sender, SizeChangedEventArgs e) => followUps?.SetWindowWidth(e.NewSize.Width);
 
     private void Unsubscribe()
     {
@@ -74,6 +85,8 @@ public sealed class BusymateLauncherView : ContentControl
         followUps.BadgeChanged -= OnChanged;
         followUps.TeaserChanged -= OnChanged;
         followUps.OpenerChanged -= OnChanged;
+        if (window is not null) window.SizeChanged -= OnWindowSized;
+        window = null;
     }
 
     private void OnChanged(object? sender, object? e)

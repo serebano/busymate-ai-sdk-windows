@@ -60,6 +60,7 @@ public sealed class BusymateLauncher : UserControl
                 followUps.BadgeChanged += OnChanged;
                 followUps.TeaserChanged += OnChanged;
                 followUps.OpenerChanged += OnChanged;
+                ReportWidth();
             }
             Rebuild();
         }
@@ -87,12 +88,38 @@ public sealed class BusymateLauncher : UserControl
         base.Dispose(disposing);
     }
 
+    protected override void OnParentChanged(EventArgs e)
+    {
+        base.OnParentChanged(e);
+        var form = FindForm();
+        if (!ReferenceEquals(form, hostForm))
+        {
+            if (hostForm is not null) hostForm.SizeChanged -= OnFormSized;
+            hostForm = form;
+            if (hostForm is not null) hostForm.SizeChanged += OnFormSized;
+        }
+        ReportWidth();
+    }
+
+    private Form? hostForm;
+
+    private void OnFormSized(object? sender, EventArgs e) => ReportWidth();
+
+    // The host window's client width in device-independent pixels decides whether a badge-only opener shows its bubbles (under 480).
+    private void ReportWidth()
+    {
+        var form = hostForm ?? FindForm();
+        if (form is null || followUps is null) return;
+        followUps.SetWindowWidth(form.ClientSize.Width * 96.0 / Math.Max(96, form.DeviceDpi));
+    }
+
     private void Unsubscribe()
     {
         if (followUps is null) return;
         followUps.BadgeChanged -= OnChanged;
         followUps.TeaserChanged -= OnChanged;
         followUps.OpenerChanged -= OnChanged;
+        if (hostForm is not null) hostForm.SizeChanged -= OnFormSized;
     }
 
     private void OnChanged(object? sender, object? e)

@@ -106,6 +106,18 @@ public class BusymateOpenerRulesTests
     }
 
     [Fact]
+    public void SmallWindowShowsBadgeOnlyWhenAsked()
+    {
+        var t = new BusymateOpenerTrigger("delay", 0);
+        var badgeOnly = new BusymateOpener("op1", "r1", null, new[] { "m" }, new[] { "y" }, t, "Plans", SmallScreenBadgeOnly: true);
+        var plain = badgeOnly with { SmallScreenBadgeOnly = false };
+        Assert.True(BusymateOpenerRules.ShowsBubbles(badgeOnly, null));
+        Assert.False(BusymateOpenerRules.ShowsBubbles(badgeOnly, 479.9));
+        Assert.True(BusymateOpenerRules.ShowsBubbles(badgeOnly, 480));
+        Assert.True(BusymateOpenerRules.ShowsBubbles(plain, 300));
+    }
+
+    [Fact]
     public void SeedItemsAndAppendQuery()
     {
         var o = new BusymateOpener("op1", "r1", null, new[] { "m" }, new[] { "y" }, new BusymateOpenerTrigger("delay", 0), "Plans");

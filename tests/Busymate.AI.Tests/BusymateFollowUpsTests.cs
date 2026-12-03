@@ -181,6 +181,29 @@ public class BusymateFollowUpsTests
     }
 
     [Fact]
+    public void NarrowWindowKeepsOnlyTheBadgeWhenTheConsoleAsksForIt()
+    {
+        var handler = new FakeHandler((request, _) => request.Method == HttpMethod.Get
+            ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"id\":\"op1\",\"render\":\"r1\",\"messages\":[\"Hello\"],\"replies\":[],\"trigger\":{\"kind\":\"delay\",\"value\":0},\"caps\":{\"small_screen_badge_only\":true}}") }
+            : new HttpResponseMessage(HttpStatusCode.NoContent));
+        using var followUps = Make(handler: handler, openers: true);
+        var changes = new System.Collections.Generic.List<BusymateOpener?>();
+        followUps.OpenerChanged += (_, o) => changes.Add(o);
+        followUps.SetWindowWidth(400);
+        followUps.SetScreen("Plans");
+        for (var i = 0; i < 100 && followUps.Badge.Count == 0; i++) System.Threading.Thread.Sleep(20);
+        Assert.Equal(1, followUps.Badge.Count);
+        Assert.Null(followUps.Opener); // narrow: badge only
+        followUps.SetWindowWidth(900); // resized wider: the bubbles come back
+        Assert.NotNull(followUps.Opener);
+        Assert.NotNull(changes[^1]);
+        followUps.SetWindowWidth(479);
+        Assert.Null(followUps.Opener);
+        Assert.Null(changes[^1]);
+        Assert.Equal(1, followUps.Badge.Count);
+    }
+
+    [Fact]
     public void ShimDefinesBusymateEventsOnAllowedOriginsOnly()
     {
         var script = BusymateFollowUps.Shim(new[] { "https://busymate.ai", "https://acme.busymate.ai" });
