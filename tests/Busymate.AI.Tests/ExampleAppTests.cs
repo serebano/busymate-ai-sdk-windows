@@ -27,6 +27,25 @@ public class ExampleAppTests
     }
 
     [Fact]
+    public void FollowUpsAndOpenersAreOnByDefaultAndOptOut()
+    {
+        var settings = new DemoSettings();
+        Assert.True(settings.FollowUpsEnabled);
+        Assert.True(settings.OpenersEnabled);
+        using (var followUps = settings.CreateFollowUps(_ => { }))
+        {
+            Assert.NotNull(followUps);
+            Assert.True(followUps!.OpenersEnabled);
+            Assert.Contains("https://busyproxy.busymate.ai", followUps.AllowedOrigins);
+            var options = settings.ChatOptions((_, _) => Task.FromResult(BusymateBridge.MintResult.Failed), _ => { }, () => { }, null, followUps);
+            Assert.Same(followUps, options.FollowUps);
+        }
+        using var noOpeners = (settings with { OpenersEnabled = false }).CreateFollowUps(_ => { });
+        Assert.False(noOpeners!.OpenersEnabled);
+        Assert.Null((settings with { FollowUpsEnabled = false }).CreateFollowUps(_ => { }));
+    }
+
+    [Fact]
     public void LocaleSettingReplacesTheQueryLocale()
     {
         var settings = new DemoSettings { Locale = "pt-BR" };

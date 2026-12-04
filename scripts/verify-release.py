@@ -6,7 +6,7 @@ for name, expected in m['files'].items():
     actual = hashlib.sha256((root / name).read_bytes()).hexdigest()
     assert actual == expected, f"Frozen source changed: {name}"
     print(f"verified {name} {actual}")
-assert m['version'] == '1.0.4'
+assert m['version'] == '1.1.0'
 assert m['defaultChannel'] == 'desktop_sdk', "Default channel must be desktop_sdk"
 csproj = (root / 'src/Busymate.AI/Busymate.AI.csproj').read_text(encoding='utf-8')
 assert re.search(r'<Version>' + re.escape(m['version']) + r'</Version>', csproj), "Package version differs from manifest"
@@ -27,3 +27,12 @@ for a in adapters:
     sha=hashlib.sha256((root/a).read_bytes()).hexdigest()
     assert sha==m['files'][a], f'adapter asset hash differs: {a}'
     print(f"verified adapter asset {Path(a).name} {sha}")
+
+# Follow-ups and openers (1.1.0): additive, outside the frozen wire files.
+fu = m.get('followUps') or {}
+assert fu.get('channel') == 'BusymateEvents' and fu.get('platform') == 'windows' and fu.get('openers') is True, 'followUps block missing or changed'
+followups = (root / 'src/Busymate.AI/FollowUps/BusymateFollowUps.cs').read_text(encoding='utf-8')
+assert f'SdkVersion = "{m["version"]}"' in followups, 'FollowUps SdkVersion differs from manifest'
+rules = (root / 'src/Busymate.AI/FollowUps/BusymateOpenerRules.cs').read_text(encoding='utf-8')
+assert f'Platform = "{fu["platform"]}"' in rules, 'Opener platform differs from manifest'
+print(f"verified follow-ups channel {fu['channel']}, openers on by default, platform {fu['platform']}")

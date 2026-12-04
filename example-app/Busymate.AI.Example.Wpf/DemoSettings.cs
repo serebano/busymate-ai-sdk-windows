@@ -23,6 +23,10 @@ public sealed record DemoSettings
     public bool CloseEnabled { get; init; } = true;
     public bool ActionsEnabled { get; init; } = true;
     public bool RestrictNavigation { get; init; } = true;
+    /// <summary>Follow-ups: the unread badge and the message bubble (default on).</summary>
+    public bool FollowUpsEnabled { get; init; } = true;
+    /// <summary>Proactive openers (default on; the workspace's Console Openers settings decide what shows).</summary>
+    public bool OpenersEnabled { get; init; } = true;
     public string BackendUrl { get; init; } = "";
     public string AccountId { get; init; } = "";
     public string BackendBearer { get; init; } = "";
@@ -87,12 +91,27 @@ public sealed record DemoSettings
         };
     }
 
+    /// <summary>The follow-ups + openers for this assistant, or null when switched off.</summary>
+    public BusymateFollowUps? CreateFollowUps(Action<string> log) =>
+        FollowUpsEnabled
+            ? new BusymateFollowUps(new BusymateFollowUpsOptions
+            {
+                Assistant = Assistant,
+                ChatUrl = EffectiveChatUrl().GetLeftPart(UriPartial.Path),
+                Origins = Origins(),
+                Openers = OpenersEnabled,
+                Locale = Locale.Length > 0 ? Locale : null,
+                Log = log,
+            })
+            : null;
+
     /// <summary>The complete chat options for the helper control.</summary>
     public BusymateChatOptions ChatOptions(
         Func<IReadOnlyDictionary<string, object?>, CancellationToken, Task<BusymateBridge.MintResult>> mint,
         Action<string> log,
         Action close,
-        Func<string, string, Task<bool>>? confirmMicrophone)
+        Func<string, string, Task<bool>>? confirmMicrophone,
+        BusymateFollowUps? followUps = null)
     {
         return new BusymateChatOptions
         {
@@ -108,6 +127,7 @@ public sealed record DemoSettings
             RestrictNavigation = RestrictNavigation,
             NavigationOrigins = BusymateOrigins.ForAssistant(Assistant, Origins()),
             Log = log,
+            FollowUps = followUps,
         };
     }
 }

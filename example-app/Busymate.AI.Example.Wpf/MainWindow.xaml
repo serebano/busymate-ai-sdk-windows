@@ -37,11 +37,21 @@
                     <CheckBox x:Name="ConfirmCheck" Content="Ask with a native dialog after the tap" Margin="0,2" />
                     <CheckBox x:Name="CloseCheck" Content="Handle close action" Margin="0,2" />
                     <CheckBox x:Name="ActionsCheck" Content="Handle ready action" Margin="0,2" />
-                    <CheckBox x:Name="RestrictCheck" Content="Restrict navigation to trusted origins" Margin="0,2,0,8" />
+                    <CheckBox x:Name="RestrictCheck" Content="Restrict navigation to trusted origins" Margin="0,2" />
+                    <CheckBox x:Name="FollowUpsCheck" Content="Follow-ups (unread badge and bubble)" Margin="0,2" />
+                    <CheckBox x:Name="OpenersCheck" Content="Openers (first message for the screen)" Margin="0,2,0,8" />
                     <Button Content="Apply settings / recreate WebView" Click="Apply_Click" Margin="0,2" Padding="6,3" />
                     <Button Content="Sign in using configured app session" Click="SignIn_Click" Margin="0,2" Padding="6,3" />
                     <Button Content="Sign out / clear verified identity" Click="SignOut_Click" Margin="0,2" Padding="6,3" />
                     <Button Content="Notify account changed / refresh state" Click="AccountChanged_Click" Margin="0,2" Padding="6,3" />
+                    <TextBlock Text="Screen (openers)" FontWeight="SemiBold" Margin="0,8,0,2" />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Home" Click="Screen_Click" Tag="Home" Margin="0,2,4,2" Padding="8,3" />
+                        <Button Content="Plans" Click="Screen_Click" Tag="Plans" Margin="0,2,4,2" Padding="8,3" />
+                        <Button Content="Checkout" Click="Screen_Click" Tag="Checkout" Margin="0,2,4,2" Padding="8,3" />
+                    </StackPanel>
+                    <Button Content="Hide chat (show the launcher)" Click="HideChat_Click" Margin="0,8,0,2" Padding="6,3" />
+                    <Button Content="Refresh unread" Click="RefreshUnread_Click" Margin="0,2" Padding="6,3" />
                     <Button Content="Reload chat" Click="Reload_Click" Margin="0,2" Padding="6,3" />
                     <Button Content="Open Windows microphone privacy settings" Click="Privacy_Click" Margin="0,2" Padding="6,3" />
                     <Button Content="Reset demo (guest / defaults)" Click="Reset_Click" Margin="0,2" Padding="6,3" />
@@ -54,6 +64,7 @@
         </Grid>
         <Grid Grid.Column="1">
             <busymate:BusymateChatView x:Name="Chat" />
+            <busymate:BusymateLauncherView x:Name="Launcher" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="20" Visibility="Collapsed" />
             <StackPanel x:Name="ClosedPanel" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center">
                 <TextBlock Text="The chat asked the host to close." Margin="0,0,0,8" />
                 <Button Content="Reopen chat" Click="Reopen_Click" Padding="8,4" />
