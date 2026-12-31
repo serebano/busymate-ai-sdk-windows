@@ -1,5 +1,13 @@
 # Busymate AI SDK for Windows — 1.1.0
 
+## What it is for
+
+This repository is for developers of **Windows apps in .NET** (WPF or WinForms). With it, your app shows your Busymate AI assistant's chat inside its own window. People ask in your app; the assistant answers from what you gave it about your business, and your team can take over the conversation. If your users sign in to your app, the chat can know who they are.
+
+You need a Busymate AI workspace. [Try it with your website address](https://busymate.ai/try?utm_source=github&utm_medium=readme&utm_campaign=busymate-ai-sdk-windows), without signing up.
+
+## What is in it
+
 Official independent Windows library for Busymate AI hosted chat in Microsoft Edge WebView2. `Busymate.AI` is a .NET 10 (`net10.0-windows`) library with `BusymateBridge` (identity wire v2, immutable build 2.0.0), `BusymateMicrophone` (wire 1, adapter 1.0.0), follow-ups (unread badge and message bubble) and proactive openers, exact origin allowlisting, WebView2 process-failure recovery, and WPF / WinForms helper controls. Windows has no legacy v1 identity bridge; use v2.
 
 ## Install
@@ -94,3 +102,18 @@ On Windows with the .NET 10 SDK: `python scripts/verify-release.py`, then `dotne
 Distribution 1.1.0 differs from identity wire 2/build 2.0.0 and microphone wire 1/adapter 1.0.0. The [release manifest](release-manifest.json) pins the source hashes of the wire files and the contract. This repo owns Windows SDK releases. See the [changelog](CHANGELOG.md) and the [v2 wire contract](CONTRACT-v2.md).
 
 **Release process.** Every release attaches each `adapterAssets` file of the [release manifest](release-manifest.json) under its basename, plus `SHA256SUMS.txt` covering every attached asset; `scripts/verify-release.py` checks the adapter hashes.
+
+## Part of Busymate AI
+
+[Busymate AI](https://busymate.ai?utm_source=github&utm_medium=readme&utm_campaign=busymate-ai-sdk-windows) gives a business its own AI assistant. It answers customers on the website, in messaging apps, by email and inside the business's own apps, and hands over to a person when one is needed. The product itself is closed source; these are its public repositories:
+
+- **Start here:** [busymate-ai](https://github.com/serebano/busymate-ai), with what the product is, issues and discussions
+- **SDKs:** [Web](https://github.com/serebano/busymate-ai-sdk-web) · [iOS](https://github.com/serebano/busymate-ai-sdk-ios) · [Android](https://github.com/serebano/busymate-ai-sdk-android) · [macOS](https://github.com/serebano/busymate-ai-sdk-macos) · **Windows** (this one) · [Linux](https://github.com/serebano/busymate-ai-sdk-linux) · [Electron](https://github.com/serebano/busymate-ai-sdk-electron) · [Tauri](https://github.com/serebano/busymate-ai-sdk-tauri) · [Verify](https://github.com/serebano/busymate-ai-sdk-verify)
+- **Plugins for AI apps:** [Claude](https://github.com/serebano/busymate-ai-plugin-anthropic) · [ChatGPT and Codex](https://github.com/serebano/busymate-ai-plugin-openai)
+- **Integrations and apps:** [Shopify app](https://github.com/serebano/busymate-ai-connector-shopify) · [Desktop app downloads](https://github.com/serebano/busymate-ai-desktop)
+
+[Documentation](https://busymate.ai/docs?utm_source=github&utm_medium=readme&utm_campaign=busymate-ai-sdk-windows) · [SDK overview](https://busymate.ai/docs/guides/sdks?utm_source=github&utm_medium=readme&utm_campaign=busymate-ai-sdk-windows) · [Report a problem](https://github.com/serebano/busymate-ai/issues/new/choose)
+
+## License
+
+[MIT](LICENSE)

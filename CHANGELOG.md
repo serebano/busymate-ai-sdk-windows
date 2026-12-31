@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- License: the SDK is now MIT. Adds a `LICENSE` file; packages carry it from the next release. No SDK code or wire change.
+
 ## 1.1.0
 
 Follow-ups and Openers on Windows (serebano/busymate-ai-src#7676, owner ask 2026-12-02: "The opener must be available for all sdks as followups so any integration will can use it native and web."). Additive: the identity wire v2 (build 2.0.0), the microphone adapter 1.0.0, the contract and every hashed wire file are byte-identical to 1.0.4. Docs: `docs/unread.md`, `docs/openers.md`.
